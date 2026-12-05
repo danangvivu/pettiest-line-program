@@ -58,6 +58,13 @@ OUTPUT_PATH = "/output/entry.txt"
 
 
 def main() -> None:
+    # The gate seals it: /output/entry.txt must be UTF-8 text of 1 to
+    # 140 characters, not only white space. Fail loudly here, at build
+    # time, rather than shipping an entry the gate refuses.
+    if not 1 <= len(ENTRY) <= 140 or not ENTRY.strip():
+        raise SystemExit(
+            f"entry must be 1-140 non-blank characters, got {len(ENTRY)}"
+        )
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         f.write(ENTRY)
